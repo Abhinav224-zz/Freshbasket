@@ -268,6 +268,13 @@
       "name": "Abhinav",
       "createdAt": "2025-10-10T06:25:39.457Z",
       "id": 1
+    },
+    {
+      "email": "23219@yenepoya.edu.in",
+      "password": "123456",
+      "name": "Abhinav",
+      "createdAt": "2025-11-15T14:50:49.036Z",
+      "id": 2
     }
   ],
   "orders": [
@@ -366,6 +373,52 @@
       "status": "confirmed",
       "createdAt": "2025-10-13T10:31:48.146Z",
       "id": 3
+    },
+    {
+      "firstName": "fverv",
+      "lastName": "sadad",
+      "email": "abhinavpurushothaman994@gmail.com",
+      "phone": "8113856108",
+      "address": "adawdwad",
+      "city": "Kannur",
+      "state": "",
+      "zipCode": "670703",
+      "paymentMethod": "razorpay",
+      "items": [
+        {
+          "id": 1,
+          "name": "Fresh Organic Apples",
+          "description": "Crisp and juicy organic apples, perfect for snacking or baking. Rich in fiber and vitamins.",
+          "price": 120,
+          "originalPrice": 150,
+          "discount": 29,
+          "image": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&h=300&fit=crop",
+          "category": "fruits",
+          "rating": 4.8,
+          "inStock": true,
+          "weight": "1 lb",
+          "quantity": 1
+        },
+        {
+          "id": 2,
+          "name": "Fresh Carrots",
+          "description": "Sweet and crunchy carrots, great for salads, soups, or as a healthy snack.",
+          "price": 40,
+          "originalPrice": 60,
+          "discount": 29,
+          "image": "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400&h=300&fit=crop",
+          "category": "fruits",
+          "rating": 4.6,
+          "inStock": true,
+          "weight": "2 lbs",
+          "quantity": 1
+        }
+      ],
+      "total": 160,
+      "orderId": "ORD1763218287615",
+      "status": "confirmed",
+      "createdAt": "2025-11-15T14:51:27.615Z",
+      "id": 4
     }
   ],
   "categories": [

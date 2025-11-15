@@ -1,24 +1,14 @@
 import React, { useState } from 'react'
-import { Container, Row, Col, Form, Button, Alert, Card } from 'react-bootstrap'
-import { Email, Phone, LocationOn, AccessTime, Send } from '@mui/icons-material'
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  })
+  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }))
+    setFormData(prev => ({ ...prev, [name]: value }))
   }
 
   const handleSubmit = async (e) => {
@@ -26,25 +16,13 @@ const Contact = () => {
     setLoading(true)
     setSubmitted(false)
     setError(false)
-
     try {
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          access_key: '0db4cf01-bddb-4fc2-a847-a78684fb0841',
-          name: formData.name,
-          email: formData.email,
-          subject: formData.subject,
-          message: formData.message
-        })
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ access_key: '0db4cf01-bddb-4fc2-a847-a78684fb0841', ...formData })
       })
-
       const result = await response.json()
-
       if (result.success) {
         setSubmitted(true)
         setFormData({ name: '', email: '', subject: '', message: '' })
@@ -52,196 +30,96 @@ const Contact = () => {
         setError(true)
       }
     } catch (err) {
-      console.error('Error submitting form:', err)
       setError(true)
     } finally {
       setLoading(false)
     }
   }
 
+  const contactInfo = [
+    { icon: '📍', title: 'Address', text: '123 Fresh Street, Grocery City, GC 12345' },
+    { icon: '📞', title: 'Phone', text: '+91 8113856108' },
+    { icon: '📧', title: 'Email', text: 'support@freshbasket.com' },
+    { icon: '⏰', title: 'Hours', text: 'Mon-Fri: 8AM-8PM, Sat: 9AM-6PM, Sun: 10AM-4PM' }
+  ]
+
+  const faqs = [
+    { q: 'How fast is delivery?', a: 'Same-day delivery for orders before 2 PM' },
+    { q: 'Not satisfied?', a: '100% satisfaction guarantee. Contact us for returns' },
+    { q: 'Delivery area?', a: 'We deliver within 20 miles of our location' },
+    { q: 'Track order?', a: 'SMS and email updates throughout delivery' }
+  ]
+
+  const inputStyle = { width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px', fontSize: '1rem', marginBottom: '0.5rem' }
+
   return (
     <div>
-      <section className="hero-section">
-        <Container>
-          <h1>Contact Us</h1>
-          <p>We'd love to hear from you. Get in touch with us!</p>
-        </Container>
+      <section style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', color: 'white', padding: '4rem 1rem', textAlign: 'center' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>Contact Us</h1>
+          <p style={{ fontSize: '1.1rem' }}>We'd love to hear from you!</p>
+        </div>
       </section>
 
-      <Container className="mt-5 pt-5">
-        <Row>
-          <Col lg={8} className="mb-5">
-            <Card className="border-0 shadow-sm">
-              <Card.Body className="p-4">
-                <h3 className="mb-4">Send us a Message</h3>
-                
-                {submitted && (
-                  <Alert variant="success" className="mb-4">
-                    Thank you for your message! We'll get back to you soon.
-                  </Alert>
-                )}
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '3rem 1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem' }}>
+          <div style={{ background: 'white', borderRadius: '8px', padding: '2rem', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+            <h3 style={{ marginBottom: '1.5rem' }}>Send us a Message</h3>
+            
+            {submitted && <div style={{ background: '#d4edda', color: '#155724', padding: '1rem', borderRadius: '4px', marginBottom: '1rem' }}>Thank you! We'll get back to you soon.</div>}
+            {error && <div style={{ background: '#f8d7da', color: '#721c24', padding: '1rem', borderRadius: '4px', marginBottom: '1rem' }}>Something went wrong. Please try again.</div>}
 
-                {error && (
-                  <Alert variant="danger" className="mb-4">
-                    Oops! Something went wrong. Please try again later.
-                  </Alert>
-                )}
-
-                <Form onSubmit={handleSubmit}>
-                  <Row>
-                    <Col md={6}>
-                      <Form.Group className="mb-3">
-                        <Form.Label>Full Name *</Form.Label>
-                        <Form.Control
-                          type="text"
-                          name="name"
-                          value={formData.name}
-                          onChange={handleInputChange}
-                          required
-                          placeholder="Enter your full name"
-                        />
-                      </Form.Group>
-                    </Col>
-                    <Col md={6}>
-                      <Form.Group className="mb-3">
-                        <Form.Label>Email Address *</Form.Label>
-                        <Form.Control
-                          type="email"
-                          name="email"
-                          value={formData.email}
-                          onChange={handleInputChange}
-                          required
-                          placeholder="Enter your email"
-                        />
-                      </Form.Group>
-                    </Col>
-                  </Row>
-
-                  <Form.Group className="mb-3">
-                    <Form.Label>Subject *</Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="What's this about?"
-                    />
-                  </Form.Group>
-
-                  <Form.Group className="mb-4">
-                    <Form.Label>Message *</Form.Label>
-                    <Form.Control
-                      as="textarea"
-                      rows={5}
-                      name="message"
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="Tell us how we can help you..."
-                    />
-                  </Form.Group>
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    className="btn-add-cart"
-                    disabled={loading}
-                  >
-                    <Send className="me-2" />
-                    {loading ? 'Sending...' : 'Send Message'}
-                  </Button>
-                </Form>
-              </Card.Body>
-            </Card>
-          </Col>
-
-          <Col lg={4}>
-            <div className="mb-4">
-              <h4 className="mb-4">Get in Touch</h4>
-              
-              <div className="d-flex align-items-start mb-4">
-                <LocationOn className="me-3 text-primary" style={{ fontSize: '1.5rem' }} />
+            <form onSubmit={handleSubmit}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
-                  <h6 className="mb-1">Address</h6>
-                  <p className="text-muted mb-0">
-                    123 Fresh Street<br />
-                    Grocery City, GC 12345<br />
-                    United States
-                  </p>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Full Name *</label>
+                  <input type="text" name="name" value={formData.name} onChange={handleInputChange} required placeholder="Your name" style={inputStyle} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Email *</label>
+                  <input type="email" name="email" value={formData.email} onChange={handleInputChange} required placeholder="Your email" style={inputStyle} />
                 </div>
               </div>
-
-              <div className="d-flex align-items-start mb-4">
-                <Phone className="me-3 text-primary" style={{ fontSize: '1.5rem' }} />
-                <div>
-                  <h6 className="mb-1">Phone</h6>
-                  <p className="text-muted mb-0">
-                    +91 8113856108
-                  </p>
-                </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Subject *</label>
+                <input type="text" name="subject" value={formData.subject} onChange={handleInputChange} required placeholder="Subject" style={inputStyle} />
               </div>
-
-              <div className="d-flex align-items-start mb-4">
-                <Email className="me-3 text-primary" style={{ fontSize: '1.5rem' }} />
-                <div>
-                  <h6 className="mb-1">Email</h6>
-                  <p className="text-muted mb-0">
-                    abhinavpurushothaman994@gmail.com
-                  </p>
-                </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Message *</label>
+                <textarea name="message" rows="5" value={formData.message} onChange={handleInputChange} required placeholder="Your message" style={inputStyle} />
               </div>
+              <button type="submit" disabled={loading} style={{ width: '100%', padding: '0.75rem', background: '#667eea', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>
+                {loading ? 'Sending...' : '📤 Send Message'}
+              </button>
+            </form>
+          </div>
 
-              <div className="d-flex align-items-start mb-4">
-                <AccessTime className="me-3 text-primary" style={{ fontSize: '1.5rem' }} />
-                <div>
-                  <h6 className="mb-1">Business Hours</h6>
-                  <p className="text-muted mb-0">
-                    Monday - Friday: 8:00 AM - 8:00 PM<br />
-                    Saturday: 9:00 AM - 6:00 PM<br />
-                    Sunday: 10:00 AM - 4:00 PM
-                  </p>
+          <div>
+            <div style={{ background: 'white', borderRadius: '8px', padding: '1.5rem', marginBottom: '1.5rem', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <h4 style={{ marginBottom: '1rem' }}>Get in Touch</h4>
+              {contactInfo.map((info, i) => (
+                <div key={i} style={{ marginBottom: '1rem', display: 'flex', gap: '0.75rem' }}>
+                  <span style={{ fontSize: '1.5rem' }}>{info.icon}</span>
+                  <div>
+                    <h6 style={{ margin: '0 0 0.25rem 0' }}>{info.title}</h6>
+                    <p style={{ color: '#666', margin: 0, fontSize: '0.9rem' }}>{info.text}</p>
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
 
-            <Card className="border-0 shadow-sm">
-              <Card.Body className="p-4">
-                <h5 className="mb-3">Frequently Asked Questions</h5>
-                
-                <div className="mb-3">
-                  <h6 className="mb-1">How fast is delivery?</h6>
-                  <p className="text-muted small mb-0">
-                    We offer same-day delivery for orders placed before 2 PM.
-                  </p>
+            <div style={{ background: 'white', borderRadius: '8px', padding: '1.5rem', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <h5 style={{ marginBottom: '1rem' }}>FAQs</h5>
+              {faqs.map((faq, i) => (
+                <div key={i} style={{ marginBottom: '1rem' }}>
+                  <h6 style={{ margin: '0 0 0.25rem 0', fontSize: '0.95rem' }}>{faq.q}</h6>
+                  <p style={{ color: '#666', margin: 0, fontSize: '0.85rem' }}>{faq.a}</p>
                 </div>
-
-                <div className="mb-3">
-                  <h6 className="mb-1">What if I'm not satisfied?</h6>
-                  <p className="text-muted small mb-0">
-                    We offer a 100% satisfaction guarantee. Contact us for returns.
-                  </p>
-                </div>
-
-                <div className="mb-3">
-                  <h6 className="mb-1">Do you deliver to my area?</h6>
-                  <p className="text-muted small mb-0">
-                    We deliver to most areas within 20 miles of our location.
-                  </p>
-                </div>
-
-                <div>
-                  <h6 className="mb-1">How do I track my order?</h6>
-                  <p className="text-muted small mb-0">
-                    You'll receive SMS and email updates throughout the delivery process.
-                  </p>
-                </div>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

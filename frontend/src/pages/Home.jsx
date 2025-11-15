@@ -3,7 +3,6 @@ import { useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import CategoryFilter from '../components/CategoryFilter'
 import { getProducts } from '../services/api'
-import { Container, Row, Col, Spinner, Alert } from 'react-bootstrap'
 
 const Home = () => {
   const [products, setProducts] = useState([])
@@ -19,141 +18,80 @@ const Home = () => {
 
   useEffect(() => {
     fetchProducts()
-    
     if (location.state?.paymentSuccess) {
       setShowSuccess(true)
-      setTimeout(() => {
-        setShowSuccess(false)
-        navigate('/', { replace: true, state: {} })
-      }, 5000)
+      setTimeout(() => { setShowSuccess(false); navigate('/', { replace: true, state: {} }) }, 5000)
     }
   }, [])
 
   useEffect(() => {
-    filterProducts()
+    let filtered = products
+    if (selectedCategory !== 'all') filtered = filtered.filter(p => p.category.toLowerCase() === selectedCategory.toLowerCase())
+    if (searchQuery) filtered = filtered.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase()))
+    setFilteredProducts(filtered)
   }, [products, selectedCategory, searchQuery])
 
   const fetchProducts = async () => {
     try {
       setLoading(true)
+      setError(null)
       const data = await getProducts()
       setProducts(data)
     } catch (err) {
-      setError('Failed to fetch products. Please try again later.')
       console.error('Error fetching products:', err)
+      if (err.code === 'ERR_NETWORK' || err.message === 'Network Error') {
+        setError('Unable to connect to the server. The backend might be starting up (Render free tier takes ~30 seconds to wake up). Please wait a moment and refresh the page.')
+      } else if (err.response?.status === 502) {
+        setError('Backend server is currently unavailable. Please wait a moment for it to wake up (Render free tier) and try again.')
+      } else {
+        setError(`Failed to fetch products: ${err.message || 'Unknown error'}`)
+      }
     } finally {
       setLoading(false)
     }
   }
 
-  const filterProducts = () => {
-    let filtered = products
-
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(product => 
-        product.category.toLowerCase() === selectedCategory.toLowerCase()
-      )
-    }
-
-    if (searchQuery) {
-      filtered = filtered.filter(product =>
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    }
-
-    setFilteredProducts(filtered)
-  }
-
-  const handleCategoryChange = (category) => {
-    setSelectedCategory(category)
-  }
-
-  if (loading) {
-    return (
-      <div className="loading-spinner">
-        <Spinner animation="border" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </Spinner>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <Container className="mt-5">
-        <Alert variant="danger">{error}</Alert>
-      </Container>
-    )
-  }
+  if (loading) return <div style={{ textAlign: 'center', padding: '3rem' }}>⏳ Loading...</div>
+  if (error) return <div style={{ background: '#f8d7da', color: '#721c24', padding: '1rem', margin: '1rem' }}>{error}</div>
 
   return (
     <div>
-      <section className="hero-section">
-        <Container>
-          <h1 style={{ fontSize: '3rem', fontWeight: '700', marginBottom: '2rem' }}>
-            Fresh Groceries
-          </h1>
-          <div className="d-flex justify-content-center gap-3">
-            <button 
-              className="btn btn-light btn-lg"
-              onClick={() => navigate('/products')}
-            >
-              Shop Now
-            </button>
-          </div>
-        </Container>
+      <section style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', color: 'white', padding: '4rem 1rem', textAlign: 'center' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>Fresh Groceries</h1>
+          <button onClick={() => navigate('/products')} style={{ padding: '0.75rem 1.5rem', background: 'white', color: '#667eea', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '1rem', fontWeight: '500' }}>Shop Now</button>
+        </div>
       </section>
 
       {showSuccess && (
-        <Container className="mt-4">
-          <Alert variant="success" className="text-center">
-            <h4>🎉 Payment Successful!</h4>
-            <p className="mb-0">
-              Your order has been placed successfully. Order ID: {location.state?.orderId}
-            </p>
-            <p className="mb-0">
-              Total Amount: ₹{location.state?.total?.toFixed(2)}
-            </p>
-          </Alert>
-        </Container>
+        <div style={{ background: '#d4edda', color: '#155724', padding: '1.5rem', textAlign: 'center', maxWidth: '1200px', margin: '2rem auto', borderRadius: '4px' }}>
+          <h4>🎉 Payment Successful!</h4>
+          <p>Order ID: {location.state?.orderId}</p>
+          <p>Total: ₹{location.state?.total?.toFixed(2)}</p>
+        </div>
       )}
 
-      <Container className="mt-5">
-        <CategoryFilter
-          selectedCategory={selectedCategory}
-          onCategoryChange={handleCategoryChange}
-        />
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
+        <CategoryFilter selectedCategory={selectedCategory} onCategoryChange={setSelectedCategory} />
 
         {searchQuery && (
-          <div className="mb-4">
+          <div style={{ marginBottom: '2rem' }}>
             <h4>Search Results for "{searchQuery}"</h4>
-            <p className="text-muted">
-              {filteredProducts.length} product(s) found
-            </p>
+            <p style={{ color: '#666' }}>{filteredProducts.length} product(s) found</p>
           </div>
         )}
 
         {filteredProducts.length > 0 ? (
-          <Row>
-            {filteredProducts.map(product => (
-              <Col key={product.id} xs={12} sm={6} md={4} lg={3} className="mb-4">
-                <ProductCard product={product} />
-              </Col>
-            ))}
-          </Row>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1.5rem' }}>
+            {filteredProducts.map(product => <ProductCard key={product.id} product={product} />)}
+          </div>
         ) : (
-          <div className="text-center py-5">
+          <div style={{ textAlign: 'center', padding: '3rem 0' }}>
             <h4>No products found</h4>
-            <p className="text-muted">
-              {searchQuery 
-                ? `No products match your search for "${searchQuery}"`
-                : 'No products available in this category'
-              }
-            </p>
+            <p style={{ color: '#666' }}>{searchQuery ? `No results for "${searchQuery}"` : 'No products in this category'}</p>
           </div>
         )}
-      </Container>
+      </div>
     </div>
   )
 }

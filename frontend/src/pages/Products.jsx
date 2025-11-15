@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { getProducts } from '../services/api'
-import { Container, Row, Col, Spinner, Alert, Card, Form, Button, Badge } from 'react-bootstrap'
-import { GridView, ViewList, FilterList, Sort } from '@mui/icons-material'
 
 const Products = () => {
   const [products, setProducts] = useState([])
@@ -11,15 +9,13 @@ const Products = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [searchParams] = useSearchParams()
-  const categoryParam = searchParams.get('category') || 'all'
-  const [selectedCategory, setSelectedCategory] = useState(categoryParam)
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all')
   const [sortBy, setSortBy] = useState('name')
-  const [viewMode, setViewMode] = useState('grid')
   const [priceRange, setPriceRange] = useState({ min: 0, max: 1000 })
   const searchQuery = searchParams.get('search') || ''
 
   const categories = [
-    { id: 'all', name: 'All Products', icon: '🛒' },
+    { id: 'all', name: 'All', icon: '🛒' },
     { id: 'fruits', name: 'Fruits', icon: '🍎' },
     { id: 'vegetables', name: 'Vegetables', icon: '🥕' },
     { id: 'dairy', name: 'Dairy', icon: '🥛' },
@@ -33,11 +29,16 @@ const Products = () => {
   }, [])
 
   useEffect(() => {
-    setSelectedCategory(categoryParam)
-  }, [categoryParam])
-
-  useEffect(() => {
-    filterAndSortProducts()
+    let filtered = products
+    if (selectedCategory !== 'all') filtered = filtered.filter(p => p.category.toLowerCase() === selectedCategory.toLowerCase())
+    if (searchQuery) filtered = filtered.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase()))
+    filtered = filtered.filter(p => p.price >= priceRange.min && p.price <= priceRange.max)
+    
+    if (sortBy === 'price-low') filtered.sort((a, b) => a.price - b.price)
+    else if (sortBy === 'price-high') filtered.sort((a, b) => b.price - a.price)
+    else filtered.sort((a, b) => a.name.localeCompare(b.name))
+    
+    setFilteredProducts(filtered)
   }, [products, selectedCategory, searchQuery, sortBy, priceRange])
 
   const fetchProducts = async () => {
@@ -46,223 +47,66 @@ const Products = () => {
       const data = await getProducts()
       setProducts(data)
     } catch (err) {
-      setError('Failed to fetch products. Please try again later.')
-      console.error('Error fetching products:', err)
+      setError('Failed to fetch products')
     } finally {
       setLoading(false)
     }
   }
 
-  const filterAndSortProducts = () => {
-    let filtered = products
-
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(product => 
-        product.category.toLowerCase() === selectedCategory.toLowerCase()
-      )
-    }
-
-    if (searchQuery) {
-      filtered = filtered.filter(product =>
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    }
-
-    filtered = filtered.filter(product => 
-      product.price >= priceRange.min && product.price <= priceRange.max
-    )
-
-    switch (sortBy) {
-      case 'price-low':
-        filtered.sort((a, b) => a.price - b.price)
-        break
-      case 'price-high':
-        filtered.sort((a, b) => b.price - a.price)
-        break
-      case 'name':
-        filtered.sort((a, b) => a.name.localeCompare(b.name))
-        break
-      default:
-        break
-    }
-
-    setFilteredProducts(filtered)
-  }
-
-  const handleCategoryChange = (category) => {
-    setSelectedCategory(category)
-  }
-
-  const clearFilters = () => {
-    setSelectedCategory('all')
-    setPriceRange({ min: 0, max: 1000 })
-    setSortBy('name')
-  }
-
-  if (loading) {
-    return (
-      <div className="loading-spinner">
-        <Spinner animation="border" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </Spinner>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <Container className="mt-5">
-        <Alert variant="danger">{error}</Alert>
-      </Container>
-    )
-  }
+  if (loading) return <div style={{ textAlign: 'center', padding: '3rem' }}>⏳ Loading...</div>
+  if (error) return <div style={{ background: '#f8d7da', color: '#721c24', padding: '1rem', margin: '1rem' }}>{error}</div>
 
   return (
-    <div style={{ backgroundColor: '#f8f9fa', minHeight: '100vh', paddingTop: '80px' }}>
-      <Container fluid className="py-4">
-        <div className="bg-white rounded shadow-sm p-4 mb-4">
-          <Row className="align-items-center">
-            <Col md={8}>
-              <h2 className="mb-2">Browse Products</h2>
-              <p className="text-muted mb-0">
-                Showing {filteredProducts.length} of {products.length} products
-                {searchQuery && ` for "${searchQuery}"`}
-              </p>
-            </Col>
-            <Col md={4} className="text-md-end">
-              <div className="d-flex justify-content-md-end gap-2 mt-3 mt-md-0">
-                <Button
-                  variant={viewMode === 'grid' ? 'primary' : 'outline-secondary'}
-                  onClick={() => setViewMode('grid')}
-                  size="sm"
-                >
-                  <GridView fontSize="small" />
-                </Button>
-                <Button
-                  variant={viewMode === 'list' ? 'primary' : 'outline-secondary'}
-                  onClick={() => setViewMode('list')}
-                  size="sm"
-                >
-                  <ViewList fontSize="small" />
-                </Button>
-              </div>
-            </Col>
-          </Row>
+    <div style={{ background: '#f8f9fa', minHeight: '100vh', paddingTop: '80px' }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
+        <div style={{ background: 'white', borderRadius: '8px', padding: '1.5rem', marginBottom: '2rem', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+          <h2 style={{ marginBottom: '0.5rem' }}>Browse Products</h2>
+          <p style={{ color: '#666', margin: 0 }}>Showing {filteredProducts.length} of {products.length} products {searchQuery && `for "${searchQuery}"`}</p>
         </div>
 
-        <Row>
-          <Col lg={3} className="mb-4">
-            <Card className="border-0 shadow-sm mb-3">
-              <Card.Body>
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h5 className="mb-0">
-                    <FilterList className="me-2" />
-                    Filters
-                  </h5>
-                  <Button variant="link" size="sm" onClick={clearFilters}>
-                    Clear All
-                  </Button>
+        <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: '2rem' }}>
+          <div>
+            <div style={{ background: 'white', borderRadius: '8px', padding: '1.5rem', marginBottom: '1.5rem', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <h5 style={{ margin: 0 }}>🔍 Filters</h5>
+                <button onClick={() => { setSelectedCategory('all'); setPriceRange({ min: 0, max: 1000 }); setSortBy('name') }} style={{ background: 'none', border: 'none', color: '#667eea', cursor: 'pointer', fontSize: '0.9rem' }}>Clear</button>
+              </div>
+              <div>
+                <h6 style={{ marginBottom: '0.75rem' }}>Categories</h6>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {categories.map(cat => (
+                    <button key={cat.id} onClick={() => setSelectedCategory(cat.id)} style={{ padding: '0.5rem', textAlign: 'left', background: selectedCategory === cat.id ? '#667eea' : '#f0f0f0', color: selectedCategory === cat.id ? 'white' : 'black', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.9rem' }}>
+                      {cat.icon} {cat.name}
+                    </button>
+                  ))}
                 </div>
+              </div>
+            </div>
 
-                <div className="mb-4">
-                  <h6 className="mb-3">Categories</h6>
-                  <div className="d-flex flex-column gap-2">
-                    {categories.map(category => (
-                      <Button
-                        key={category.id}
-                        variant={selectedCategory === category.id ? 'primary' : 'outline-secondary'}
-                        className="text-start"
-                        size="sm"
-                        onClick={() => handleCategoryChange(category.id)}
-                      >
-                        <span className="me-2">{category.icon}</span>
-                        {category.name}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
+            <div style={{ background: 'white', borderRadius: '8px', padding: '1.5rem', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <h6 style={{ marginBottom: '0.75rem' }}>📄 Sort By</h6>
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} style={{ width: '100%', padding: '0.5rem', border: '1px solid #ddd', borderRadius: '4px', fontSize: '0.9rem' }}>
+                <option value="name">Name (A-Z)</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
 
-                <div className="mb-4">
-                  <h6 className="mb-3">Price Range</h6>
-                  <Form.Group className="mb-2">
-                    <Form.Label className="small">Min: ₹{priceRange.min}</Form.Label>
-                    <Form.Range
-                      min="0"
-                      max="1000"
-                      step="10"
-                      value={priceRange.min}
-                      onChange={(e) => setPriceRange({ ...priceRange, min: parseInt(e.target.value) })}
-                    />
-                  </Form.Group>
-                  <Form.Group>
-                    <Form.Label className="small">Max: ₹{priceRange.max}</Form.Label>
-                    <Form.Range
-                      min="0"
-                      max="1000"
-                      step="10"
-                      value={priceRange.max}
-                      onChange={(e) => setPriceRange({ ...priceRange, max: parseInt(e.target.value) })}
-                    />
-                  </Form.Group>
-                </div>
-              </Card.Body>
-            </Card>
-
-            <Card className="border-0 shadow-sm">
-              <Card.Body>
-                <h6 className="mb-3">
-                  <Sort className="me-2" />
-                  Sort By
-                </h6>
-                <Form.Select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  size="sm"
-                >
-                  <option value="name">Name (A-Z)</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                </Form.Select>
-              </Card.Body>
-            </Card>
-          </Col>
-
-          <Col lg={9}>
+          <div>
             {filteredProducts.length > 0 ? (
-              <Row>
-                {filteredProducts.map(product => (
-                  <Col 
-                    key={product.id} 
-                    xs={12} 
-                    sm={viewMode === 'grid' ? 6 : 12} 
-                    md={viewMode === 'grid' ? 4 : 12} 
-                    xl={viewMode === 'grid' ? 3 : 12}
-                    className="mb-4"
-                  >
-                    <ProductCard product={product} viewMode={viewMode} />
-                  </Col>
-                ))}
-              </Row>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1.5rem' }}>
+                {filteredProducts.map(product => <ProductCard key={product.id} product={product} />)}
+              </div>
             ) : (
-              <Card className="border-0 shadow-sm">
-                <Card.Body className="text-center py-5">
-                  <h4>No products found</h4>
-                  <p className="text-muted">
-                    {searchQuery 
-                      ? `No products match your search for "${searchQuery}"`
-                      : 'Try adjusting your filters'
-                    }
-                  </p>
-                  <Button variant="primary" onClick={clearFilters}>
-                    Clear Filters
-                  </Button>
-                </Card.Body>
-              </Card>
+              <div style={{ background: 'white', borderRadius: '8px', padding: '3rem', textAlign: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                <h4>No products found</h4>
+                <p style={{ color: '#666' }}>{searchQuery ? `No results for "${searchQuery}"` : 'Try adjusting your filters'}</p>
+              </div>
             )}
-          </Col>
-        </Row>
-      </Container>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

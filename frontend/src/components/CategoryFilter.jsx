@@ -1,5 +1,4 @@
 import React from 'react'
-import { Button } from 'react-bootstrap'
 
 const CategoryFilter = ({ selectedCategory, onCategoryChange }) => {
   const categories = [
@@ -14,18 +13,27 @@ const CategoryFilter = ({ selectedCategory, onCategoryChange }) => {
   ]
 
   return (
-    <div className="category-filter text-center">
-      <h4 className="mb-4">Shop by Category</h4>
-      <div className="d-flex flex-wrap justify-content-center">
+    <div className="category-filter">
+      <h4 style={{ marginBottom: '2rem', textAlign: 'center' }}>Shop by Category</h4>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.5rem' }}>
         {categories.map(category => (
-          <Button
+          <button
             key={category.id}
-            variant={selectedCategory === category.id ? 'primary' : 'outline-secondary'}
             className={`category-btn ${selectedCategory === category.id ? 'active' : ''}`}
             onClick={() => onCategoryChange(category.id)}
+            style={{
+              padding: '0.5rem 1.5rem',
+              borderRadius: '20px',
+              border: selectedCategory === category.id ? 'none' : '1px solid #bdc3c7',
+              background: selectedCategory === category.id ? '#27ae60' : 'white',
+              color: selectedCategory === category.id ? 'white' : '#333',
+              cursor: 'pointer',
+              fontWeight: '600',
+              transition: 'all 0.3s ease'
+            }}
           >
             {category.name}
-          </Button>
+          </button>
         ))}
       </div>
     </div>

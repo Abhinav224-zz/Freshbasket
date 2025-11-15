@@ -1,25 +1,19 @@
-const jsonServer = require('json-server');
-const cors = require('cors');
-const path = require('path');
+const jsonServer = require('json-server')
+const cors = require('cors')
+const path = require('path')
 
-const server = jsonServer.create();
-const router = jsonServer.router(path.join(__dirname, 'db.json'));
-const middlewares = jsonServer.defaults();
+const server = jsonServer.create()
+const router = jsonServer.router(path.join(__dirname, 'db.json'))
+const middlewares = jsonServer.defaults()
 
-// Enable CORS for all origins
-server.use(cors({
-  origin: '*',
-  credentials: true
-}));
+server.use(cors({ origin: '*', credentials: true }))
+server.use(middlewares)
+server.use(jsonServer.bodyParser)
+server.use(router)
 
-// Use default middlewares (logger, static, cors and no-cache)
-server.use(middlewares);
+const PORT = process.env.PORT || 5000
+server.listen(PORT, () => {
+  console.log(`🚀 Backend server running at http://localhost:${PORT}`)
+})
 
-// Add custom routes or middlewares here if needed
-server.use(jsonServer.bodyParser);
-
-// Use the router
-server.use(router);
-
-// Export for Vercel
-module.exports = server;
+module.exports = server
